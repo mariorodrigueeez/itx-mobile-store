@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import { Icon } from '@/ui/components/Icon'
 import { useCart } from '@/ui/context/cart-context'
 
 export function CartIndicator() {
   const { count } = useCart()
+  const [initialCount] = useState(count)
+  // Solo se anima al cambiar, no al abrir la página.
+  const animation = count === initialCount ? '' : 'motion-safe:animate-stick'
 
   return (
     <p className="ml-auto flex items-center gap-2 font-semibold">
@@ -11,7 +15,7 @@ export function CartIndicator() {
       <span
         key={count}
         data-testid="cart-count"
-        className="grid h-8 min-w-8 place-items-center rounded-lg bg-lime px-2 font-display text-xl font-extrabold text-ink tabular-nums motion-safe:animate-stick"
+        className={`grid h-8 min-w-8 place-items-center rounded-lg bg-lime px-2 font-display text-xl font-extrabold text-ink tabular-nums ${animation}`}
       >
         {count}
       </span>

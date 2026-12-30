@@ -8,7 +8,7 @@ export function EmptySlot({ children }: { children: ReactNode }) {
         aria-hidden
         className="h-44 w-32 shrink-0 -rotate-3 rounded-xl border-2 border-dashed border-control"
       />
-      <div className="max-w-prose">{children}</div>
+      <div className="w-full max-w-prose min-w-0">{children}</div>
     </div>
   )
 }

@@ -15,7 +15,7 @@ export function ProductDetailSkeleton({ preview }: { preview?: ProductSummary })
           <ProductStage product={preview} />
         ) : (
           <div aria-hidden className="animate-appear rounded-2xl border border-line bg-white">
-            <div className="h-88 md:h-[min(32rem,calc(100dvh-13rem))]" />
+            <div className="h-88 md:h-[clamp(16rem,calc(100dvh-13rem),32rem)]" />
           </div>
         )
       }
@@ -25,8 +25,7 @@ export function ProductDetailSkeleton({ preview }: { preview?: ProductSummary })
         <span className="sr-only">Cargando producto…</span>
         <div aria-hidden>
           {!preview && <Skeleton className="h-10 w-3/4 sm:h-12" />}
-          <Skeleton className="mt-3 h-10 w-24" />
-          <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3">
+          <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
             {SPECS.map((index) => (
               <div key={index}>
                 <Skeleton className="h-4 w-20" />
@@ -34,7 +33,7 @@ export function ProductDetailSkeleton({ preview }: { preview?: ProductSummary })
               </div>
             ))}
           </div>
-          <div className="mt-6 h-60 rounded-2xl bg-white" />
+          <div className="mt-4 h-48 rounded-2xl bg-white" />
         </div>
       </div>
     </ProductDetailLayout>

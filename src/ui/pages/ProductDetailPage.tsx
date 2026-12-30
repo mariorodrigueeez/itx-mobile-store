@@ -14,11 +14,11 @@ export function ProductDetailPage() {
   const { listSearch = '', preview } = readProductLinkState(location.state)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-2 max-md:pb-24 sm:px-6">
       <Link
         to={{ pathname: '/', search: listSearch }}
         viewTransition
-        className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
+        className="mb-1 inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
       >
         <Icon name="arrowLeft" />
         Volver al listado

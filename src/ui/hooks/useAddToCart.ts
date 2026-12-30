@@ -8,13 +8,16 @@ export function useAddToCart() {
   const { addItem } = useCart()
   const [status, setStatus] = useState<AddToCartStatus>('idle')
 
-  const addToCart = async (item: CartItem) => {
+  /** Indica si se ha podido añadir. */
+  const addToCart = async (item: CartItem): Promise<boolean> => {
     setStatus('pending')
     try {
       await addItem(item)
       setStatus('success')
+      return true
     } catch {
       setStatus('error')
+      return false
     }
   }
 

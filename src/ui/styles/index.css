@@ -19,12 +19,20 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-appear: appear 200ms ease-out 150ms both;
+  --animate-toast: toast 380ms var(--ease-out-expo);
   --animate-stick: stick 450ms var(--ease-out-expo);
 
   /* El retardo evita que el skeleton parpadee en cargas casi instantáneas. */
   @keyframes appear {
     from {
       opacity: 0;
+    }
+  }
+
+  @keyframes toast {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem) scale(0.97);
     }
   }
 
@@ -36,12 +44,15 @@
   }
 }
 
+/* Pantallas muy bajas: sobre todo, móviles en horizontal. */
+@custom-variant short (@media (max-height: 30rem));
+
 @layer base {
   html {
     color-scheme: light;
     accent-color: var(--color-primary);
-    scroll-padding-top: 6rem;
-    overflow-y: scroll; /* Evita saltos entre páginas con y sin scroll. */
+    /* El foco no queda oculto tras la cabecera ni tras la barra de compra en móvil. */
+    @apply scroll-pt-28 max-md:scroll-pb-28 sm:scroll-pt-24;
   }
 
   body {

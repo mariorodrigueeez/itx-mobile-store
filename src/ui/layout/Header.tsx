@@ -6,7 +6,7 @@ export function Header() {
   return (
     <header
       style={{ viewTransitionName: 'header' }}
-      className="on-primary sticky top-0 z-10 bg-primary text-white"
+      className="on-primary sticky top-0 z-10 overflow-x-clip bg-primary text-white short:static"
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 px-4 py-2 sm:px-6">
         <Link

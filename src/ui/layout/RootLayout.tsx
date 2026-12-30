@@ -18,7 +18,7 @@ export function RootLayout() {
         Saltar al contenido
       </a>
       <Header />
-      <main ref={mainRef} id="content" tabIndex={-1} className="pb-16 outline-none">
+      <main ref={mainRef} id="content" tabIndex={-1} className="pb-4 outline-none">
         <Outlet />
       </main>
       <ScrollRestoration getKey={getScrollKey} />

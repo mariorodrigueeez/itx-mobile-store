@@ -11,10 +11,10 @@ describe('Detalle del producto', () => {
 
     expect(app.productRepository.getById).toHaveBeenCalledWith('1')
     expect(screen.getByRole('img', { name: 'Acer Liquid Z6' })).toHaveAttribute('src', '/1.jpg')
+    expect(screen.getByText('Precio:').parentElement).toHaveTextContent(/120/)
     for (const [label, value] of [
       ['Marca', 'Acer'],
       ['Modelo', 'Liquid Z6'],
-      ['Precio', /120/],
       ['CPU', 'Quad-core 1.3 GHz'],
       ['RAM', '2 GB RAM'],
       ['Sistema operativo', 'Android 6.0'],
@@ -62,9 +62,13 @@ describe('Detalle del producto', () => {
       colorCode: 1000,
       storageCode: 2001,
     })
-    expect(await screen.findByText('Producto añadido a la cesta.')).toBeInTheDocument()
+    const notice = await screen.findByText('Añadido a la cesta')
+    expect(notice.closest('[role=status]')).toHaveTextContent('Acer Liquid Z632 GB · Black')
     expect(screen.getByTestId('cart-count')).toHaveTextContent('4')
     expect(localStorage.getItem('mobile-store:cart-count')).toBe('4')
+
+    await app.user.click(screen.getByRole('button', { name: 'Cerrar aviso' }))
+    expect(screen.queryByText('Añadido a la cesta')).not.toBeInTheDocument()
   })
 
   it('recupera el contador persistido al abrir la aplicación', async () => {

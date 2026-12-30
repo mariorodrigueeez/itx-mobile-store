@@ -1,7 +1,9 @@
-import { type SubmitEvent, useState } from 'react'
+import { type SubmitEvent, useCallback, useState } from 'react'
 import type { ProductDetail, ProductOption } from '@/domain/product/product'
 import { useAddToCart } from '@/ui/hooks/useAddToCart'
+import { formatPrice } from '@/ui/format'
 import { getSwatch } from '@/ui/swatch'
+import { AddedToCartToast } from './AddedToCartToast'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { OptionSelector } from './OptionSelector'
@@ -10,14 +12,25 @@ import { OptionSelector } from './OptionSelector'
 const getDefaultCode = (options: ProductOption[]) =>
   options.length === 1 ? (options[0]?.code ?? null) : null
 
+const getOptionName = (options: ProductOption[], code: number) =>
+  options.find((option) => option.code === code)?.name ?? ''
+
+/** Última unidad añadida; `id` reinicia el aviso cuando se repite la compra. */
+interface Addition {
+  id: number
+  options: string[]
+}
+
 export function ProductActions({ product }: { product: ProductDetail }) {
   const [storageCode, setStorageCode] = useState(() => getDefaultCode(product.storages))
   const [colorCode, setColorCode] = useState(() => getDefaultCode(product.colors))
   const [showErrors, setShowErrors] = useState(false)
   const { status, addToCart, resetStatus } = useAddToCart()
+  const [addition, setAddition] = useState<Addition | null>(null)
+  const closeToast = useCallback(() => setAddition(null), [])
   const isPending = status === 'pending'
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isPending) return
     if (storageCode === null || colorCode === null) {
@@ -25,16 +38,22 @@ export function ProductActions({ product }: { product: ProductDetail }) {
       event.currentTarget.querySelector<HTMLInputElement>('input:invalid')?.focus()
       return
     }
-    void addToCart({ productId: product.id, colorCode, storageCode })
+    const isAdded = await addToCart({ productId: product.id, colorCode, storageCode })
+    if (!isAdded) return
+    const options = [
+      getOptionName(product.storages, storageCode),
+      getOptionName(product.colors, colorCode),
+    ].filter(Boolean)
+    setAddition((previous) => ({ id: (previous?.id ?? 0) + 1, options }))
   }
 
   return (
     <form
       noValidate
       aria-label="Opciones de compra"
-      onSubmit={handleSubmit}
+      onSubmit={(event) => void handleSubmit(event)}
       onChange={resetStatus}
-      className="mt-6 grid gap-5 rounded-2xl bg-white p-5 lg:grid-cols-2"
+      className="relative mt-4 grid gap-4 rounded-2xl bg-white p-5 lg:grid-cols-2"
     >
       <OptionSelector
         legend="Almacenamiento"
@@ -53,24 +72,36 @@ export function ProductActions({ product }: { product: ProductDetail }) {
         error={showErrors && colorCode === null ? 'Elige un color' : undefined}
         getSwatch={getSwatch}
       />
-      <div className="lg:col-span-full">
-        <Button type="submit" aria-disabled={isPending} className="w-full">
-          {isPending ? 'Añadiendo…' : 'Añadir a la cesta'}
-        </Button>
-        <p role="status" className="mt-2 min-h-6 font-semibold">
-          {status === 'success' && (
-            <span className="flex items-center gap-1.5 text-success">
-              <Icon name="check" />
-              Producto añadido a la cesta.
-            </span>
-          )}
-          {status === 'error' && (
-            <span className="flex items-center gap-1.5 text-danger">
-              <Icon name="warning" />
-              No se ha podido añadir. Vuelve a intentarlo.
-            </span>
-          )}
-        </p>
+      {/* En móvil, barra fija: la compra queda a mano sin recorrer toda la ficha. */}
+      <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-line max-md:bg-white max-md:px-4 max-md:py-3 sm:max-md:px-6 lg:col-span-full">
+        <div className="flex items-center gap-4">
+          <p
+            aria-hidden
+            className={`md:hidden ${product.price === null ? 'text-sm text-muted' : 'font-display text-3xl font-bold whitespace-nowrap'}`}
+          >
+            {formatPrice(product.price)}
+          </p>
+          <Button type="submit" aria-disabled={isPending} className="grow">
+            {isPending ? 'Añadiendo…' : 'Añadir a la cesta'}
+          </Button>
+        </div>
+        {status === 'error' && (
+          <p role="alert" className="mt-3 flex items-center gap-1.5 font-semibold text-danger">
+            <Icon name="warning" />
+            No se ha podido añadir. Vuelve a intentarlo.
+          </p>
+        )}
+      </div>
+      {/* Siempre montado: los lectores solo anuncian cambios en regiones que ya existen. */}
+      <div role="status" className="absolute">
+        {addition && (
+          <AddedToCartToast
+            key={addition.id}
+            product={product}
+            options={addition.options}
+            onClose={closeToast}
+          />
+        )}
       </div>
     </form>
   )

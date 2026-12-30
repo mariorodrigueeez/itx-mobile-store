@@ -26,7 +26,7 @@ const forbidImports = (layer, forbiddenLayers, forbiddenPackages = []) => ({
 const UI_PACKAGES = ['react', 'react-dom', 'react-router']
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'coverage', 'test-results', 'playwright-report']),
   {
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
