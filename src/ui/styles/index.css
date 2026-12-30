@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+/* Design tokens de la aplicación (Tailwind v4 se configura desde CSS). */
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #16181d;
+  --color-muted: #5c616b;
+  --color-line: #dfe1e5;
+  --color-control: #858b96;
+  --color-surface: #f3f4f6;
+  --color-success: #17693f;
+  --color-danger: #b3261e;
+
+  --animate-appear: appear 200ms ease-out 150ms both;
+
+  /* El retardo evita que el skeleton parpadee en cargas casi instantáneas. */
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+}
