@@ -11,7 +11,7 @@ interface ResourceBoundaryProps {
   onRetry: () => void
 }
 
-/** Agrupa los estados de carga y error de una petición leída con `use()`. */
+/** Muestra el skeleton mientras carga una petición y un mensaje si falla. */
 export class ResourceBoundary extends Component<ResourceBoundaryProps, { hasError: boolean }> {
   state = { hasError: false }
 

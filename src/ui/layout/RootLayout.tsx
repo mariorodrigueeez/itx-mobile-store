@@ -26,7 +26,7 @@ export function RootLayout() {
   )
 }
 
-/** En una SPA el foco no cambia de página: se lleva al contenido para teclado y lectores. */
+/** Al cambiar de página lleva el foco al contenido, para quien usa teclado o lector de pantalla. */
 function useFocusOnNavigation<T extends HTMLElement>() {
   const ref = useRef<T>(null)
   const { pathname } = useLocation()

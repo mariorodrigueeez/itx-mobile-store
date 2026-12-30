@@ -1,7 +1,7 @@
 import type { ProductSummary } from '@/domain/product/product'
 import { ProductImage } from './ProductImage'
 
-/** El cromo ampliado: destino de la transición que empieza en la tarjeta del listado. */
+/** Foto grande del detalle. La animación desde la tarjeta del listado termina aquí. */
 export function ProductStage({ product }: { product: ProductSummary }) {
   const { brand, model, imageUrl } = product
 

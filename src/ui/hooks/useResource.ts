@@ -1,11 +1,12 @@
 import { useState } from 'react'
 
 /**
- * Lanza una petición al montar y conserva su promesa para leerla con `use()`.
+ * Hace una petición al mostrar el componente y permite repetirla.
  *
- * Debe llamarse por encima del `<Suspense>` que la espera: React descarta el
- * estado de los componentes que se suspenden en su primer render. Si la petición
- * depende de un parámetro, el componente debe recibirlo también como `key`.
+ * - Hay que usarlo fuera del `<Suspense>` que espera los datos; dentro, la
+ *   petición se repetiría.
+ * - Si la petición depende de un dato, como el id del producto, hay que pasarlo
+ *   también como `key` para que se repita al cambiar.
  */
 export function useResource<T>(load: () => Promise<T>) {
   const [promise, setPromise] = useState(load)

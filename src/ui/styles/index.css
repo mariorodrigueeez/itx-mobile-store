@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Design tokens (Tailwind v4 se configura desde CSS). Ver DESIGN.md. */
+/* Colores, tipografías y animaciones del diseño. Ver DESIGN.md. */
 @theme {
   --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
@@ -67,13 +67,13 @@
     @apply outline-3 outline-offset-2 outline-primary;
   }
 
-  /* Sobre el campo ultramar el foco azul no se vería. */
+  /* Sobre fondo azul, el foco azul no se vería. */
   .on-primary :focus-visible {
     @apply outline-lime;
   }
 }
 
-/* Esquina del cromo que se despega al señalarlo. */
+/* Esquina de la tarjeta que se despega al señalarla. */
 @utility sticker {
   position: relative;
 

@@ -12,7 +12,7 @@ const TONES: [pattern: RegExp, hex: string][] = [
   [/yellow/i, '#f3cf3a'],
 ]
 
-/** Fondo CSS para la muestra de color, o `null` si el nombre no permite deducirlo. */
+/** Color de la muestra, o `null` si no se reconoce el nombre. */
 export function getSwatch(colorName: string): string | null {
   const [first, second] = TONES.filter(([pattern]) => pattern.test(colorName)).map(([, hex]) => hex)
   if (!first) return null

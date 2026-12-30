@@ -11,7 +11,7 @@ export function useSearchQuery() {
     setSearchParams(value ? { [PARAM]: value } : {}, {
       replace: true,
       preventScrollReset: true,
-      flushSync: true, // El input es controlado: debe actualizarse en el mismo evento.
+      flushSync: true, // Actualiza el campo al instante: si no, el cursor salta al escribir.
     })
 
   return [query, setQuery] as const

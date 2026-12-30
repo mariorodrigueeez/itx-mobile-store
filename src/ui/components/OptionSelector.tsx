@@ -8,7 +8,7 @@ interface OptionSelectorProps {
   value: number | null
   onChange: (code: number) => void
   error?: string
-  /** Fondo CSS de la muestra que acompaña a cada opción, si procede. */
+  /** Color de la muestra que acompaña a cada opción, si la tiene. */
   getSwatch?: (name: string) => string | null
 }
 

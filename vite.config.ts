@@ -2,8 +2,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-// Mismo origen para que el navegador conserve la cookie de sesión de la cesta:
-// el API no admite credenciales en peticiones CORS.
+// Las peticiones a /api pasan por Vite para que el navegador guarde la cookie de
+// la cesta. Llamando al API directamente se perdería y el contador sería siempre 1.
 const proxy = {
   '/api': { target: 'https://itx-frontend-test.onrender.com', changeOrigin: true },
 }

@@ -13,7 +13,7 @@ import { ServicesContext } from '@/ui/context/services-context'
 import { routes } from '@/ui/router/routes'
 import { productDetail, products } from './fixtures'
 
-/** Monta la aplicación completa sustituyendo solo los puertos que llaman al API. */
+/** Muestra la aplicación completa, sustituyendo solo las llamadas al API. */
 export function renderApp(path = '/') {
   const productRepository = {
     getAll: vi.fn<ProductRepository['getAll']>().mockResolvedValue(products),
@@ -41,7 +41,7 @@ export function renderApp(path = '/') {
 }
 
 /**
- * Clic que abre un `<Suspense>`. user-event lo ejecuta fuera de `act` y React no
- * reanuda el render suspendido; así se espera a que termine.
+ * Hace clic y espera a que termine de cargar lo que se abre. Con un clic normal,
+ * el test se quedaría en el skeleton.
  */
 export const clickAndSettle = (element: HTMLElement) => act(async () => element.click())

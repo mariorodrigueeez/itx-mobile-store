@@ -1,7 +1,7 @@
 import { Button } from '@/ui/components/Button'
 import { ErrorMessage } from '@/ui/components/ErrorMessage'
 
-/** Último recurso ante un error de render: no depende del layout ni de los providers. */
+/** Página para errores inesperados. No usa el resto de la aplicación, por si es lo que ha fallado. */
 export function UnexpectedErrorPage() {
   return (
     <main className="mx-auto max-w-7xl px-4 sm:px-6">

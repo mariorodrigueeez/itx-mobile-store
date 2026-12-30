@@ -1,6 +1,6 @@
 export const ONE_HOUR_MS = 60 * 60 * 1000
 
-/** Se incrementa al cambiar la forma de los datos, para ignorar entradas antiguas. */
+/** Si cambia el formato de los datos, hay que pasar a `v2` para ignorar los ya guardados. */
 const KEY_PREFIX = 'mobile-store:cache:v1:'
 
 interface Entry<T> {
@@ -11,7 +11,7 @@ interface Entry<T> {
 export interface ExpiringCache {
   /**
    * Devuelve el valor guardado o, si falta o ha caducado, lo pide y lo guarda.
-   * Las peticiones simultáneas de la misma clave comparten promesa.
+   * Si se pide lo mismo varias veces a la vez, solo se hace una petición.
    */
   remember<T>(key: string, load: () => Promise<T>): Promise<T>
 }
@@ -25,7 +25,7 @@ export function createExpiringCache(storage: Storage, ttlMs = ONE_HOUR_MS): Expi
       const entry = raw ? (JSON.parse(raw) as Entry<T>) : null
       return entry && entry.expiresAt > Date.now() ? entry : null
     } catch {
-      return null // Storage bloqueado o entrada corrupta: se vuelve a pedir.
+      return null // No se puede leer o está dañado: se vuelve a pedir.
     }
   }
 
@@ -34,7 +34,7 @@ export function createExpiringCache(storage: Storage, ttlMs = ONE_HOUR_MS): Expi
       const entry: Entry<T> = { value, expiresAt: Date.now() + ttlMs }
       storage.setItem(KEY_PREFIX + key, JSON.stringify(entry))
     } catch {
-      // Storage lleno o bloqueado: la aplicación sigue funcionando sin caché.
+      // No se puede guardar: la aplicación sigue funcionando sin caché.
     }
   }
 

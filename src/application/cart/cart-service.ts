@@ -5,7 +5,7 @@ import type { CartRepository } from '@/domain/cart/cart-repository'
 export interface CartService {
   getCount: () => number
   onCountChange: (listener: () => void) => () => void
-  /** Añade el producto, persiste el nuevo contador y lo devuelve. */
+  /** Añade el producto, guarda el nuevo contador y lo devuelve. */
   addItem: (item: CartItem) => Promise<number>
 }
 

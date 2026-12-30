@@ -1,6 +1,6 @@
 import type { ProductSummary } from '@/domain/product/product'
 
-/** Estado de navegación del listado al detalle. */
+/** Datos que el listado pasa al detalle al abrir un producto. */
 export interface ProductLinkState {
   /** Búsqueda activa, para restaurarla al volver. */
   listSearch: string

@@ -36,7 +36,7 @@ export function Breadcrumbs() {
   )
 }
 
-/** Comparte petición y caché con la página de detalle: no genera tráfico adicional. */
+/** Usa los mismos datos que la página de detalle, sin hacer otra petición. */
 function ProductCrumb({ productId }: { productId: string }) {
   const { productService } = useServices()
   const { promise } = useResource(() => productService.getProduct(productId))

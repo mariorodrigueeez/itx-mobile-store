@@ -7,7 +7,7 @@ import { createApiProductRepository } from '@/infrastructure/repositories/api-pr
 import { createStorageCartCountStore } from '@/infrastructure/repositories/storage-cart-count-store'
 import type { Services } from '@/ui/context/services-context'
 
-/** Único punto donde se conectan los puertos con sus adaptadores. */
+/** Crea los servicios y les indica de dónde obtener y dónde guardar los datos. */
 export function createServices(): Services {
   const http = createHttpClient(import.meta.env.VITE_API_BASE_URL ?? '')
   const cache = createExpiringCache(window.localStorage)

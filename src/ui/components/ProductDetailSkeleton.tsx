@@ -6,7 +6,7 @@ import { Skeleton } from './Skeleton'
 
 const SPECS = Array.from({ length: 11 }, (_, index) => index)
 
-/** Si se llega desde el listado, muestra de inmediato la imagen y el nombre ya conocidos. */
+/** Si se llega desde el listado, muestra de inmediato la imagen, el nombre y el precio ya conocidos. */
 export function ProductDetailSkeleton({ preview }: { preview?: ProductSummary }) {
   return (
     <ProductDetailLayout

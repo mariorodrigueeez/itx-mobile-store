@@ -15,7 +15,7 @@ const getDefaultCode = (options: ProductOption[]) =>
 const getOptionName = (options: ProductOption[], code: number) =>
   options.find((option) => option.code === code)?.name ?? ''
 
-/** Última unidad añadida; `id` reinicia el aviso cuando se repite la compra. */
+/** Última unidad añadida; `id` cambia en cada compra para volver a mostrar el aviso. */
 interface Addition {
   id: number
   options: string[]
@@ -92,7 +92,7 @@ export function ProductActions({ product }: { product: ProductDetail }) {
           </p>
         )}
       </div>
-      {/* Siempre montado: los lectores solo anuncian cambios en regiones que ya existen. */}
+      {/* Siempre presente: así los lectores de pantalla anuncian el aviso cuando aparece. */}
       <div role="status" className="absolute">
         {addition && (
           <AddedToCartToast

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Hueco sin cromo: representa los estados vacíos, de error y 404. */
+/** Mensaje para cuando no hay resultados, hay un error o la página no existe. */
 export function EmptySlot({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
