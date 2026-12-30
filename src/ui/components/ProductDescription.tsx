@@ -1,10 +1,10 @@
 import type { ProductDetail } from '@/domain/product/product'
 import { formatPrice, formatWeight } from '@/ui/format'
+import { ProductHeading } from './ProductHeading'
 
 const getSpecs = (product: ProductDetail): [label: string, value: string | null][] => [
   ['Marca', product.brand],
   ['Modelo', product.model],
-  ['Precio', formatPrice(product.price)],
   ['CPU', product.cpu],
   ['RAM', product.ram],
   ['Sistema operativo', product.operatingSystem],
@@ -19,16 +19,20 @@ const getSpecs = (product: ProductDetail): [label: string, value: string | null]
 export function ProductDescription({ product }: { product: ProductDetail }) {
   return (
     <section aria-labelledby="product-name">
-      <h1 id="product-name" className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        {product.brand} {product.model}
-      </h1>
-      <p className="mt-3 text-2xl tabular-nums">{formatPrice(product.price)}</p>
-
-      <dl className="mt-8 border-t border-line text-sm">
+      <ProductHeading product={product} />
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3">
+        <div className="col-span-full">
+          <dt className="sr-only">Precio</dt>
+          <dd className={product.price === null ? 'text-xl' : 'font-display text-4xl font-bold'}>
+            {formatPrice(product.price)}
+          </dd>
+        </div>
         {getSpecs(product).map(([label, value]) => (
-          <div key={label} className="grid grid-cols-[2fr_3fr] gap-4 border-b border-line py-2.5">
-            <dt className="text-muted">{label}</dt>
-            <dd className={value ? 'wrap-anywhere' : 'text-muted'}>{value ?? 'No disponible'}</dd>
+          <div key={label}>
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className={`leading-snug wrap-anywhere ${value ? 'font-semibold' : 'text-muted'}`}>
+              {value ?? 'No disponible'}
+            </dd>
           </div>
         ))}
       </dl>

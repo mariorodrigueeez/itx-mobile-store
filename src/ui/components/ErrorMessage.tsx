@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { EmptySlot } from './EmptySlot'
 
 interface ErrorMessageProps {
   title: string
@@ -8,10 +9,12 @@ interface ErrorMessageProps {
 
 export function ErrorMessage({ title, description, action }: ErrorMessageProps) {
   return (
-    <div role="alert" className="max-w-prose py-16">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <p className="mt-2 mb-6 text-muted">{description}</p>
-      {action}
+    <div role="alert" className="py-12">
+      <EmptySlot>
+        <h2 className="font-display text-3xl font-extrabold text-balance">{title}</h2>
+        <p className="mt-2 mb-6 text-lg text-muted">{description}</p>
+        {action}
+      </EmptySlot>
     </div>
   )
 }

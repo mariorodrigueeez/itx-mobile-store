@@ -1,35 +1,45 @@
 import { Link, useLocation, useParams } from 'react-router'
+import type { ProductSummary } from '@/domain/product/product'
 import { ProductDetailSkeleton } from '@/ui/components/ProductDetailSkeleton'
 import { ProductDetailView } from '@/ui/components/ProductDetailView'
 import { ResourceBoundary } from '@/ui/components/ResourceBoundary'
+import { Icon } from '@/ui/components/Icon'
 import { useServices } from '@/ui/context/services-context'
 import { useResource } from '@/ui/hooks/useResource'
+import { readProductLinkState } from '@/ui/product-link-state'
 
 export function ProductDetailPage() {
   const { productId = '' } = useParams()
   const location = useLocation()
-  const listSearch = (location.state as { listSearch?: string } | null)?.listSearch ?? ''
+  const { listSearch = '', preview } = readProductLinkState(location.state)
 
   return (
-    <>
+    <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6">
       <Link
         to={{ pathname: '/', search: listSearch }}
-        className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
+        viewTransition
+        className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
       >
-        <span aria-hidden>←</span> Volver al listado
+        <Icon name="arrowLeft" />
+        Volver al listado
       </Link>
-      <ProductResource key={productId} productId={productId} />
-    </>
+      <ProductResource key={productId} productId={productId} preview={preview} />
+    </div>
   )
 }
 
-function ProductResource({ productId }: { productId: string }) {
+interface ProductResourceProps {
+  productId: string
+  preview?: ProductSummary
+}
+
+function ProductResource({ productId, preview }: ProductResourceProps) {
   const { productService } = useServices()
   const { promise, reload } = useResource(() => productService.getProduct(productId))
 
   return (
     <ResourceBoundary
-      fallback={<ProductDetailSkeleton />}
+      fallback={<ProductDetailSkeleton preview={preview} />}
       errorTitle="No se ha podido cargar el producto"
       errorDescription="Puede que no exista o que el servicio no responda. Vuelve a intentarlo o regresa al listado."
       onRetry={reload}

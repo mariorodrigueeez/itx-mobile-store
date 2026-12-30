@@ -42,6 +42,10 @@ describe('Detalle del producto', () => {
 
     await app.user.click(addButton())
     expect(app.cartRepository.add).not.toHaveBeenCalled()
+    expect(screen.getByRole('group', { name: 'Almacenamiento' })).toHaveAccessibleDescription(
+      'Elige el almacenamiento',
+    )
+    expect(screen.getByRole('radio', { name: '16 GB' })).toHaveFocus()
   })
 
   it('añade a la cesta y muestra y persiste el contador que devuelve el API', async () => {

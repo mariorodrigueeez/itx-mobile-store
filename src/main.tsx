@@ -1,4 +1,5 @@
-import '@fontsource-variable/archivo'
+import '@fontsource-variable/sofia-sans'
+import '@fontsource-variable/sofia-sans-condensed'
 import '@/ui/styles/index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

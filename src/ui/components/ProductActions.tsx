@@ -1,7 +1,9 @@
 import { type SubmitEvent, useState } from 'react'
 import type { ProductDetail, ProductOption } from '@/domain/product/product'
 import { useAddToCart } from '@/ui/hooks/useAddToCart'
+import { getSwatch } from '@/ui/swatch'
 import { Button } from './Button'
+import { Icon } from './Icon'
 import { OptionSelector } from './OptionSelector'
 
 /** Solo se preselecciona cuando no hay nada que elegir. */
@@ -11,24 +13,36 @@ const getDefaultCode = (options: ProductOption[]) =>
 export function ProductActions({ product }: { product: ProductDetail }) {
   const [storageCode, setStorageCode] = useState(() => getDefaultCode(product.storages))
   const [colorCode, setColorCode] = useState(() => getDefaultCode(product.colors))
+  const [showErrors, setShowErrors] = useState(false)
   const { status, addToCart, resetStatus } = useAddToCart()
   const isPending = status === 'pending'
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    // `required` en los selectores ya impide enviar el formulario incompleto.
-    if (storageCode === null || colorCode === null || isPending) return
+    if (isPending) return
+    if (storageCode === null || colorCode === null) {
+      setShowErrors(true)
+      event.currentTarget.querySelector<HTMLInputElement>('input:invalid')?.focus()
+      return
+    }
     void addToCart({ productId: product.id, colorCode, storageCode })
   }
 
   return (
-    <form onSubmit={handleSubmit} onChange={resetStatus} className="mt-8 grid gap-6">
+    <form
+      noValidate
+      aria-label="Opciones de compra"
+      onSubmit={handleSubmit}
+      onChange={resetStatus}
+      className="mt-6 grid gap-5 rounded-2xl bg-white p-5 lg:grid-cols-2"
+    >
       <OptionSelector
         legend="Almacenamiento"
         name="storage"
         options={product.storages}
         value={storageCode}
         onChange={setStorageCode}
+        error={showErrors && storageCode === null ? 'Elige el almacenamiento' : undefined}
       />
       <OptionSelector
         legend="Color"
@@ -36,17 +50,25 @@ export function ProductActions({ product }: { product: ProductDetail }) {
         options={product.colors}
         value={colorCode}
         onChange={setColorCode}
+        error={showErrors && colorCode === null ? 'Elige un color' : undefined}
+        getSwatch={getSwatch}
       />
-      <div>
-        <Button type="submit" aria-disabled={isPending} className="w-full aria-disabled:bg-muted">
+      <div className="lg:col-span-full">
+        <Button type="submit" aria-disabled={isPending} className="w-full">
           {isPending ? 'Añadiendo…' : 'Añadir a la cesta'}
         </Button>
-        <p role="status" className="mt-3 min-h-6 text-sm">
+        <p role="status" className="mt-2 min-h-6 font-semibold">
           {status === 'success' && (
-            <span className="text-success">Producto añadido a la cesta.</span>
+            <span className="flex items-center gap-1.5 text-success">
+              <Icon name="check" />
+              Producto añadido a la cesta.
+            </span>
           )}
           {status === 'error' && (
-            <span className="text-danger">No se ha podido añadir. Vuelve a intentarlo.</span>
+            <span className="flex items-center gap-1.5 text-danger">
+              <Icon name="warning" />
+              No se ha podido añadir. Vuelve a intentarlo.
+            </span>
           )}
         </p>
       </div>

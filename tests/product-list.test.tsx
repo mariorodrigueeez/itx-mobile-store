@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { products } from './fixtures'
 import { clickAndSettle, renderApp } from './render-app'
 
-const productLinks = () => screen.queryAllByRole('link', { name: /acer|alcatel/i })
+const productLinks = () => screen.queryAllByRole('link', { name: /^(acer|alcatel)/i })
 
 describe('Listado de productos', () => {
   it('muestra el skeleton y después todos los productos', async () => {

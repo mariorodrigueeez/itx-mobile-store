@@ -10,23 +10,23 @@ export function Breadcrumbs() {
   const productId = useMatch('/product/:productId')?.params.productId
 
   return (
-    <nav aria-label="Migas de pan" className="min-w-0 text-sm max-sm:order-last max-sm:w-full">
+    <nav aria-label="Migas de pan" className="min-w-0 max-sm:order-last max-sm:w-full">
       <ol className="flex items-center gap-2">
         <li>
           <Link
             to="/"
             aria-current={isHome ? 'page' : undefined}
-            className="text-muted underline-offset-4 hover:text-ink hover:underline aria-[current]:text-ink"
+            className="flex min-h-11 items-center underline decoration-white/50 underline-offset-4 hover:decoration-white aria-[current]:no-underline"
           >
             Productos
           </Link>
         </li>
         {!isHome && (
           <li className="flex min-w-0 items-center gap-2">
-            <span aria-hidden className="text-muted">
+            <span aria-hidden>
               /
             </span>
-            <span aria-current="page" className="truncate">
+            <span aria-current="page" className="truncate font-semibold">
               {productId ? <ProductCrumb key={productId} productId={productId} /> : 'No encontrada'}
             </span>
           </li>
@@ -43,7 +43,7 @@ function ProductCrumb({ productId }: { productId: string }) {
 
   return (
     <CrumbErrorBoundary>
-      <Suspense fallback={<Skeleton className="h-4 w-32" />}>
+      <Suspense fallback={<Skeleton className="h-4 w-32 bg-white/30" />}>
         <ProductName productPromise={promise} />
       </Suspense>
     </CrumbErrorBoundary>

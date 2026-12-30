@@ -14,10 +14,15 @@ export function ProductListPage() {
   return (
     <>
       <title>Productos | Mobile Store</title>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Productos</h1>
-        <SearchBar value={query} onChange={setQuery} />
+      <div className="on-primary bg-primary text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-10 gap-y-5 px-4 pt-4 pb-8 sm:px-6 sm:pt-8 sm:pb-10">
+          <h1 className="font-display text-5xl leading-none font-extrabold text-balance sm:text-6xl">
+            Dispositivos móviles
+          </h1>
+          <SearchBar value={query} onChange={setQuery} />
+        </div>
       </div>
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
       <ResourceBoundary
         fallback={<ProductGridSkeleton />}
         errorTitle="No se han podido cargar los productos"
@@ -26,6 +31,7 @@ export function ProductListPage() {
       >
         <ProductList productsPromise={promise} query={query} />
       </ResourceBoundary>
+      </div>
     </>
   )
 }

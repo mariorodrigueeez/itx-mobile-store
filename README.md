@@ -31,6 +31,12 @@ React 19, Vite, TypeScript, Tailwind CSS 4, React Router, Vitest con Testing Lib
 - **Cabecera:** enlace al inicio, breadcrumbs y contador de la cesta, persistido en `localStorage`.
 - **Estados:** skeletons durante la carga, errores con reintento, búsqueda sin resultados y página 404.
 
+## Diseño y accesibilidad
+
+Cada producto es un cromo blanco, que integra las imágenes del API (como máximo 160 × 212 px, con fondo blanco). El sistema visual se describe en [DESIGN.md](DESIGN.md).
+
+Criterio: WCAG 2.2 AA. Contraste de texto superior a 6:1, manejo completo con teclado, foco visible y trasladado al contenido al navegar, errores de formulario asociados a su campo y respeto de la preferencia de movimiento reducido.
+
 ## Arquitectura
 
 Arquitectura hexagonal ligera, organizada por capas:

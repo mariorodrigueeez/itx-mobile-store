@@ -4,7 +4,7 @@ export function Button({ className = '', type = 'button', ...props }: ComponentP
   return (
     <button
       type={type}
-      className={`min-h-12 cursor-pointer rounded-md bg-ink px-6 font-medium text-white transition-colors hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-muted ${className}`}
+      className={`min-h-14 cursor-pointer rounded-xl bg-primary px-7 text-lg font-bold text-white transition-colors hover:bg-primary-dark active:bg-ink aria-disabled:cursor-progress aria-disabled:bg-muted ${className}`}
       {...props}
     />
   )

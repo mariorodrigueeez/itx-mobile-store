@@ -1,18 +1,25 @@
 @import 'tailwindcss';
 
-/* Design tokens de la aplicación (Tailwind v4 se configura desde CSS). */
+/* Design tokens (Tailwind v4 se configura desde CSS). Ver DESIGN.md. */
 @theme {
-  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
 
-  --color-ink: #16181d;
-  --color-muted: #5c616b;
-  --color-line: #dfe1e5;
-  --color-control: #858b96;
-  --color-surface: #f3f4f6;
-  --color-success: #17693f;
-  --color-danger: #b3261e;
+  --color-ink: #15143d;
+  --color-muted: #55547a;
+  --color-ground: #f1f1fb;
+  --color-line: #d3d2ec;
+  --color-control: #7877a0;
+  --color-primary: #2a2bd1;
+  --color-primary-dark: #1c1c9c;
+  --color-lime: #d5ec6b;
+  --color-success: #11633b;
+  --color-danger: #ad1239;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-appear: appear 200ms ease-out 150ms both;
+  --animate-stick: stick 450ms var(--ease-out-expo);
 
   /* El retardo evita que el skeleton parpadee en cargas casi instantáneas. */
   @keyframes appear {
@@ -20,14 +27,87 @@
       opacity: 0;
     }
   }
+
+  /* El contador se «pega» en la cabecera al añadir un producto. */
+  @keyframes stick {
+    from {
+      transform: scale(1.9) rotate(-14deg);
+    }
+  }
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+    accent-color: var(--color-primary);
+    scroll-padding-top: 6rem;
+    overflow-y: scroll; /* Evita saltos entre páginas con y sin scroll. */
+  }
+
   body {
-    @apply bg-white font-sans text-ink antialiased;
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-lime text-ink;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ink;
+    @apply outline-3 outline-offset-2 outline-primary;
+  }
+
+  /* Sobre el campo ultramar el foco azul no se vería. */
+  .on-primary :focus-visible {
+    @apply outline-lime;
+  }
+}
+
+/* Esquina del cromo que se despega al señalarlo. */
+@utility sticker {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-bottom-left-radius: 0.75rem;
+    background: linear-gradient(to top right, var(--color-line) 49%, var(--color-ground) 51%);
+    box-shadow: -3px 4px 6px -3px rgb(21 20 61 / 0.35);
+    transform: scale(0);
+    transform-origin: top right;
+    transition: transform 280ms var(--ease-out-expo);
+    pointer-events: none;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    transform: scale(1);
+  }
+}
+
+::view-transition-group(product) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
   }
 }

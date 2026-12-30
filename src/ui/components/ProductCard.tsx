@@ -1,11 +1,11 @@
-import { Link } from 'react-router'
+import { Link, useViewTransitionState } from 'react-router'
 import type { ProductSummary } from '@/domain/product/product'
 import { formatPrice } from '@/ui/format'
+import type { ProductLinkState } from '@/ui/product-link-state'
 import { ProductImage } from './ProductImage'
 
 interface ProductCardProps {
   product: ProductSummary
-  /** Parámetros de búsqueda actuales, para restaurarlos al volver del detalle. */
   listSearch: string
   /** Carga la imagen de inmediato (elementos visibles al abrir la página). */
   eager: boolean
@@ -13,26 +13,38 @@ interface ProductCardProps {
 
 export function ProductCard({ product, listSearch, eager }: ProductCardProps) {
   const { id, brand, model, price, imageUrl } = product
+  const href = `/product/${id}`
+  const isTransitioning = useViewTransitionState(href)
 
   return (
     <Link
-      to={`/product/${id}`}
-      state={{ listSearch }}
-      className="group flex h-full flex-col gap-5 p-4 transition-colors hover:bg-surface focus-visible:-outline-offset-2 sm:p-6"
+      to={href}
+      state={{ listSearch, preview: product } satisfies ProductLinkState}
+      viewTransition
+      className="sticker flex h-full flex-col rounded-xl border border-line bg-white p-2 sm:p-2.5"
     >
-      <ProductImage
-        src={imageUrl}
-        alt=""
-        loading={eager ? 'eager' : 'lazy'}
-        className="mx-auto h-44 w-auto mix-blend-multiply sm:h-53"
-      />
-      <div className="mt-auto">
-        <p className="text-sm text-muted">{brand}</p>
-        <h2 className="font-semibold text-balance group-hover:underline">{model}</h2>
-        <p className={`mt-2 tabular-nums ${price === null ? 'text-sm/6 text-muted' : ''}`}>
+      <span
+        style={isTransitioning ? { viewTransitionName: 'product' } : undefined}
+        className="grid place-items-center bg-white py-3"
+      >
+        <ProductImage
+          src={imageUrl}
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          className="h-40 w-auto sm:h-58"
+        />
+      </span>
+      <span className="flex grow flex-col px-1.5 pt-3 pb-1.5 sm:px-2">
+        <span className="font-medium">{brand}</span>
+        <h2 className="font-display text-xl leading-tight font-extrabold text-balance sm:text-2xl">
+          {model}
+        </h2>
+        <span
+          className={`mt-auto pt-3 ${price === null ? 'text-base/8' : 'font-display text-2xl font-bold'}`}
+        >
           {formatPrice(price)}
-        </p>
-      </div>
+        </span>
+      </span>
     </Link>
   )
 }
