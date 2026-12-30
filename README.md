@@ -11,6 +11,8 @@ npm install
 npm start
 ```
 
+La aplicación se abre en <http://localhost:5173>. La primera carga puede tardar si el servidor de la prueba estaba inactivo.
+
 | Script | Descripción |
 | --- | --- |
 | `npm start` | Modo desarrollo |
@@ -38,7 +40,7 @@ El enunciado solo pide filtrar por texto en marca y modelo, y no se han añadido
 
 ## Arquitectura
 
-Arquitectura hexagonal ligera. La prueba pide API, caché con expiración y cesta persistente: aislar esas piezas de React permite probarlas por separado y cambiarlas sin tocar la interfaz.
+Arquitectura hexagonal ligera. La prueba pide API, caché con expiración y cesta persistente: aislar esas piezas de React permite probarlas por separado y cambiarlas sin tocar la interfaz. Por ejemplo, guardar la caché en otro sitio solo afecta a `infrastructure`. A cambio hay más archivos que en una estructura plana, por lo que se ha limitado a lo necesario: un servicio por concepto y ninguna librería de inyección de dependencias.
 
 ```
 src/
@@ -71,14 +73,15 @@ Recorrido de una petición: página → `useResource` → servicio → repositor
 ### Herramientas
 
 - **React 19 y Vite.** Arranque inmediato y sin SSR, como pide el enunciado.
-- **TypeScript.** Hace explícitos los contratos entre capas y los datos que pueden faltar. Se usa la versión 6 porque `typescript-eslint` todavía no admite la 7.
+- **TypeScript.** El enunciado permite JavaScript, pero los tipos hacen explícitos los contratos entre capas y los datos que pueden faltar. Se usa la versión 6 porque `typescript-eslint` todavía no admite la 7.
 - **Tailwind CSS 4.** Se integra con su plugin de Vite, sin `tailwind.config.js` ni PostCSS. Los tokens de diseño se definen en CSS, en el bloque `@theme` de `ui/styles/index.css`.
-- **React Router 8.** Rutas `/` y `/product/:productId`, página 404 y pantalla para errores inesperados.
+- **React Router 8.** Además del enrutado en cliente, resuelve la búsqueda en la URL, la posición de scroll al volver y la animación entre vistas, sin más dependencias. Rutas `/` y `/product/:productId`, página 404 y pantalla para errores inesperados.
 - **Sin librería de estado ni de peticiones.** El único estado global es el contador de la cesta, y la caché es un requisito que interesaba resolver de forma visible.
 
 ### Carga de datos y skeletons
 
-- Los componentes leen la promesa con `use()` de React 19 dentro de `<Suspense>`. `ResourceBoundary` reúne el skeleton, el error y el reintento.
+- Los componentes leen la promesa con `use()` de React 19 dentro de `<Suspense>`. Así cada componente recibe los datos ya listos, sin gestionar estados de carga con `useEffect`. `ResourceBoundary` reúne el skeleton, el error y el reintento.
+- Se usan skeletons en lugar de un indicador giratorio porque anticipan lo que va a aparecer y evitan saltos.
 - Los skeletons reproducen la estructura final para que el contenido apenas se mueva. Aparecen con 150 ms de retardo, de modo que no parpadean en cargas casi instantáneas.
 - Al llegar desde el listado, el detalle muestra al momento la foto, el nombre y el precio ya conocidos mientras carga el resto.
 
@@ -91,6 +94,7 @@ Recorrido de una petición: página → `useResource` → servicio → repositor
 ### Búsqueda
 
 - Se guarda en la URL (`?q=`): se conserva al recargar, al compartir el enlace y al volver del detalle, junto con la posición de scroll.
+- Filtra en cada pulsación, sin espera añadida: son 100 productos ya cargados y no genera peticiones.
 - Ignora mayúsculas y tildes, y encuentra las palabras en cualquier orden (`z6 acer`).
 
 ### Cesta y proxy
@@ -98,6 +102,7 @@ Recorrido de una petición: página → `useResource` → servicio → repositor
 El API identifica la cesta con una cookie de sesión, pero su configuración CORS no permite enviarla desde otro dominio: llamándolo directamente, `count` siempre sería 1. Por eso la aplicación pide `/api` a su propio origen y Vite lo redirige al API, tanto en `npm start` como en `npm run preview`.
 
 - El contador es el que devuelve el API, no un cálculo propio. Se lee con `useSyncExternalStore` y se sincroniza entre pestañas.
+- Solo se preselecciona una opción cuando es la única. Si hay varias, elige el usuario, para que no compre un color o una capacidad sin darse cuenta.
 - Si faltan opciones por elegir, el error aparece junto al selector y recibe el foco. Un doble clic no añade dos unidades.
 - La confirmación aparece junto a la cesta con la foto y las opciones elegidas. Se cierra a los 5 segundos, salvo que se esté señalando o usando.
 
@@ -115,18 +120,20 @@ El sistema visual se describe en [DESIGN.md](DESIGN.md).
 - **Idea:** cada producto es un cromo blanco. Las fotos del API son pequeñas (como máximo 160 × 212 px) y con fondo blanco, así que se integran en la tarjeta en lugar de flotar sobre otro color.
 - **Color:** ultramar para cabecera y acciones, y lima como acento. Se probó un color por gama y se descartó porque no se entendía sin explicación.
 - **Tipografía:** Sofia Sans Condensed en títulos, modelos y precios, y Sofia Sans en el resto. Se sirven desde el proyecto, sin peticiones a terceros.
-- **Imágenes:** se muestran las originales, ampliadas solo hasta donde no resultan borrosas.
+- **Imágenes:** se muestran las originales, sin retoques. El API no ofrece versiones mayores, así que en el detalle se amplían a costa de algo de nitidez.
 - **Detalle:** compactado para que la ficha y el botón de compra quepan en una pantalla de portátil con la mayoría de productos.
 
 ### Responsive
 
 Resuelto solo con clases de Tailwind, partiendo del móvil y ampliando con `sm`, `md` y `lg`:
 
-| | Móvil | Tableta | Escritorio |
+| | Móvil (< 768 px) | Tableta (768–1023 px) | Escritorio (≥ 1024 px) |
 | --- | --- | --- | --- |
 | Listado | 2 columnas | 3 columnas | 4 columnas |
 | Detalle | 1 columna y barra de compra fija | 2 columnas | 2 columnas |
-| Cabecera | 2 filas | 1 fila | 1 fila |
+| Cabecera | 2 filas (1 desde 640 px) | 1 fila | 1 fila |
+
+La barra de compra existe porque en una sola columna el botón quedaba varios cientos de píxeles por debajo de la primera pantalla.
 
 La variante propia `short` compacta las pantallas muy bajas, como un móvil en horizontal. Los tests de Playwright recorren seis tamaños, de 320 a 1920 px.
 
@@ -136,7 +143,7 @@ Cada una comunica un cambio, y todas se desactivan con la preferencia de movimie
 
 - La esquina de la tarjeta se despega al señalarla o enfocarla.
 - La foto viaja del listado al detalle con la View Transitions API, integrada en React Router. Donde no existe, se navega sin animación.
-- El contador se «pega» en la cabecera al añadir un producto.
+- El contador se «pega» en la cabecera al añadir un producto, y el aviso de compra entra desde arriba.
 
 ### Accesibilidad
 
@@ -145,7 +152,7 @@ Criterio: WCAG 2.2 AA, comprobado con axe en todas las vistas. Contraste de text
 ## Tests
 
 - **Vitest y Testing Library:** reglas de dominio, caché, conversión de datos y flujos completos de cada vista, sustituyendo solo los repositorios.
-- **Playwright:** los mismos flujos en Chromium, Firefox, WebKit y móvil, con el API simulado. Incluye red lenta, errores, doble clic, caché caducada o corrupta, varias pestañas, teclado y accesibilidad.
+- **Playwright:** los flujos principales en Chromium, Firefox, WebKit y móvil, con el API simulado para que el resultado no dependa del servidor. Incluye red lenta, errores, doble clic, caché caducada o corrupta, varias pestañas, teclado y accesibilidad.
 
 ## Particularidades del API
 
@@ -157,3 +164,9 @@ Se resuelven en `product-mapper.ts`:
 - CPU, RAM, sistema operativo y cámaras llegan como texto o como lista, según el producto.
 
 Además, un producto inexistente responde `500` en lugar de `404`, por lo que no se puede distinguir de un fallo del servidor. El API tampoco indica la moneda: se asume el euro.
+
+## Fuera del alcance
+
+- **Página de cesta:** el enunciado limita la aplicación a dos vistas y solo describe un servicio para añadir productos, no para consultarlos ni quitarlos.
+- **Filtros por características:** el listado del API no incluye CPU, RAM ni el resto de atributos. Habría que pedir el detalle de los 100 productos.
+- **Paginación:** el enunciado pide mostrar todos los productos. Las imágenes que no se ven al abrir la página se cargan al acercarse a ellas.
