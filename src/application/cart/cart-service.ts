@@ -5,8 +5,8 @@ import type { CartRepository } from '@/domain/cart/cart-repository'
 export interface CartService {
   getCount: () => number
   onCountChange: (listener: () => void) => () => void
-  /** Añade el producto, guarda el nuevo contador y lo devuelve. */
-  addItem: (item: CartItem) => Promise<number>
+  /** Añade el producto y guarda el nuevo contador. */
+  addItem: (item: CartItem) => Promise<void>
 }
 
 export const createCartService = (
@@ -16,8 +16,6 @@ export const createCartService = (
   getCount: () => countStore.get(),
   onCountChange: (listener) => countStore.subscribe(listener),
   addItem: async (item) => {
-    const count = await repository.add(item)
-    countStore.set(count)
-    return count
+    countStore.set(await repository.add(item))
   },
 })

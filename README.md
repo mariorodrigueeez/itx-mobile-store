@@ -33,7 +33,7 @@ La aplicación se abre en <http://localhost:5173>. La primera carga puede tardar
 | Atributos del producto | `ProductDescription` |
 | Selectores de almacenamiento y color, con la opción única preseleccionada | `ProductActions`, `OptionSelector` |
 | Cabecera con enlace, breadcrumbs y contador | `ui/layout` |
-| Contador devuelto por el API y persistido | `CartProvider`, `storage-cart-count-store.ts` |
+| Contador devuelto por el API y persistido | `useCartCount`, `storage-cart-count-store.ts` |
 | Caché en cliente con expiración de 1 hora | `infrastructure/cache/expiring-cache.ts` |
 
 El enunciado solo pide filtrar por texto en marca y modelo, y no se han añadido otros filtros. El API tampoco los ofrece: ignora cualquier parámetro y devuelve siempre los 100 productos, por lo que el filtrado se hace en cliente.
@@ -50,7 +50,7 @@ src/
 │   ├── http/        Cliente HTTP
 │   ├── cache/       Caché en localStorage con expiración de 1 hora
 │   └── repositories/ Acceso al API y conversión de sus respuestas al dominio
-├── ui/              React: páginas, layout, componentes, hooks, contextos y rutas
+├── ui/              React: páginas, layout, componentes, hooks, contexto y rutas
 ├── container.ts     Conecta los puertos con sus adaptadores
 └── main.tsx         Punto de entrada
 tests/               Tests de integración de las vistas y utilidades
@@ -80,7 +80,7 @@ Recorrido de una petición: página → `useResource` → servicio → repositor
 
 ### Carga de datos y skeletons
 
-- Los componentes leen la promesa con `use()` de React 19 dentro de `<Suspense>`. Así cada componente recibe los datos ya listos, sin gestionar estados de carga con `useEffect`. `ResourceBoundary` reúne el skeleton, el error y el reintento.
+- Los componentes leen la promesa con `use()`, la forma que ofrece React 19 para esperar datos, dentro de `<Suspense>`. Así cada componente recibe los datos ya listos, sin gestionar estados de carga con `useEffect`. `ResourceBoundary` reúne el skeleton, el error y el reintento.
 - Se usan skeletons en lugar de un indicador giratorio porque anticipan lo que va a aparecer y evitan saltos.
 - Los skeletons reproducen la estructura final para que el contenido apenas se mueva. Aparecen con 150 ms de retardo, de modo que no parpadean en cargas casi instantáneas.
 - Al llegar desde el listado, el detalle muestra al momento la foto, el nombre y el precio ya conocidos mientras carga el resto.

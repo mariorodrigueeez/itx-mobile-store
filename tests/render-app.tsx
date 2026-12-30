@@ -8,7 +8,6 @@ import { createProductService } from '@/application/product/product-service'
 import type { CartRepository } from '@/domain/cart/cart-repository'
 import type { ProductRepository } from '@/domain/product/product-repository'
 import { createStorageCartCountStore } from '@/infrastructure/repositories/storage-cart-count-store'
-import { CartProvider } from '@/ui/context/CartProvider'
 import { ServicesContext } from '@/ui/context/services-context'
 import { routes } from '@/ui/router/routes'
 import { productDetail, products } from './fixtures'
@@ -30,9 +29,7 @@ export function renderApp(path = '/') {
     act(async () => {
       render(
         <ServicesContext value={services}>
-          <CartProvider>
-            <RouterProvider router={router} />
-          </CartProvider>
+          <RouterProvider router={router} />
         </ServicesContext>,
       )
     })

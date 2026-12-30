@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Icon } from '@/ui/components/Icon'
-import { useCart } from '@/ui/context/cart-context'
+import { useCartCount } from '@/ui/hooks/useCartCount'
 
 export function CartIndicator() {
-  const { count } = useCart()
+  const count = useCartCount()
   const [initialCount] = useState(count)
   // Solo se anima al cambiar, no al abrir la página.
   const animation = count === initialCount ? '' : 'motion-safe:animate-stick'

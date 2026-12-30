@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import type { CartItem } from '@/domain/cart/cart'
-import { useCart } from '@/ui/context/cart-context'
+import { useServices } from '@/ui/context/services-context'
 
-export type AddToCartStatus = 'idle' | 'pending' | 'success' | 'error'
+type Status = 'idle' | 'pending' | 'error'
 
 export function useAddToCart() {
-  const { addItem } = useCart()
-  const [status, setStatus] = useState<AddToCartStatus>('idle')
+  const { cartService } = useServices()
+  const [status, setStatus] = useState<Status>('idle')
 
   /** Indica si se ha podido añadir. */
   const addToCart = async (item: CartItem): Promise<boolean> => {
     setStatus('pending')
     try {
-      await addItem(item)
-      setStatus('success')
+      await cartService.addItem(item)
+      setStatus('idle')
       return true
     } catch {
       setStatus('error')
