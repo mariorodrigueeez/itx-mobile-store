@@ -48,7 +48,9 @@ Sofia Sans Condensed en títulos, modelos y precios; Sofia Sans en el resto. Amb
 
 - **Botones y campos**: 56 px de alto, radio `xl`. Opciones: 48 px; la elegida lleva relleno y marca de verificación, no solo color.
 - **Foco**: contorno de 3 px, ultramar sobre claro y lima sobre ultramar (`.on-primary`).
-- **Sin sombras** en reposo: la profundidad se reserva a la esquina despegada.
+- **Barra de compra**: por debajo de `md`, precio y botón quedan fijos al pie de la pantalla.
+- **Aviso de cesta**: bajo la cabecera, cerca del contador, para no tapar el botón de compra. Muestra foto, modelo y opciones elegidas.
+- **Sin sombras** en reposo: la profundidad se reserva a la esquina despegada y al aviso de cesta.
 
 ## Movimiento
 
