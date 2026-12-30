@@ -1,10 +1,12 @@
-import { screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { renderApp } from './render-app'
+import { act, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { clickAndSettle, renderApp } from './render-app'
 
 const addButton = () => screen.getByRole('button', { name: /añadir/i })
 
 describe('Detalle del producto', () => {
+  afterEach(() => void vi.useRealTimers())
+
   it('muestra imagen, especificaciones y breadcrumbs', async () => {
     const app = renderApp('/product/1')
     await app.mount()
@@ -75,6 +77,41 @@ describe('Detalle del producto', () => {
     localStorage.setItem('mobile-store:cart-count', '7')
     await renderApp('/').mount()
     expect(screen.getByTestId('cart-count')).toHaveTextContent('7')
+  })
+
+  it('actualiza el contador si se añade un producto en otra pestaña', async () => {
+    await renderApp('/').mount()
+    localStorage.setItem('mobile-store:cart-count', '3')
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'mobile-store:cart-count' })))
+    expect(screen.getByTestId('cart-count')).toHaveTextContent('3')
+  })
+
+  it('no añade dos unidades si se pulsa otra vez mientras se envía', async () => {
+    const app = renderApp('/product/1')
+    app.cartRepository.add.mockReturnValue(new Promise(() => {}))
+    await app.mount()
+
+    await app.user.click(screen.getByRole('radio', { name: '16 GB' }))
+    const button = addButton()
+    await app.user.click(button)
+    await app.user.click(button)
+    expect(app.cartRepository.add).toHaveBeenCalledOnce()
+  })
+
+  it('cierra el aviso a los 5 segundos, salvo que se esté señalando', async () => {
+    await renderApp('/product/1').mount()
+    vi.useFakeTimers()
+    await clickAndSettle(screen.getByRole('radio', { name: '16 GB' }))
+    await clickAndSettle(addButton())
+
+    const notice = screen.getByText('Añadido a la cesta')
+    fireEvent.pointerEnter(notice.parentElement!.parentElement!)
+    act(() => void vi.advanceTimersByTime(10_000))
+    expect(notice).toBeInTheDocument()
+
+    fireEvent.pointerLeave(notice.parentElement!.parentElement!)
+    act(() => void vi.advanceTimersByTime(5_000))
+    expect(notice).not.toBeInTheDocument()
   })
 
   it('informa si falla al añadir y mantiene el contador', async () => {

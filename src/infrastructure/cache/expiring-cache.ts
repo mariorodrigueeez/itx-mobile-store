@@ -1,4 +1,4 @@
-export const ONE_HOUR_MS = 60 * 60 * 1000
+const ONE_HOUR_MS = 60 * 60 * 1000
 
 /** Si cambia el formato de los datos, hay que pasar a `v2` para ignorar los ya guardados. */
 const KEY_PREFIX = 'mobile-store:cache:v1:'

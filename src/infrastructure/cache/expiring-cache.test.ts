@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createExpiringCache, ONE_HOUR_MS } from './expiring-cache'
+import { createExpiringCache } from './expiring-cache'
+
+const ONE_HOUR_MS = 3_600_000
 
 describe('createExpiringCache', () => {
   beforeEach(() => void vi.useFakeTimers())
